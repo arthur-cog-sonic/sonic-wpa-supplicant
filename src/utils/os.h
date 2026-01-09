@@ -9,7 +9,15 @@
 #ifndef OS_H
 #define OS_H
 
-typedef long os_time_t;
+#include <stdint.h>
+
+/*
+ * Y2K38 Fix: Changed os_time_t from 'long' to 'int64_t' to prevent
+ * timestamp overflow on January 19, 2038. On 32-bit systems, 'long'
+ * is only 32 bits which would cause overflow at 2^31-1 seconds
+ * (2147483647 = 2038-01-19 03:14:07 UTC).
+ */
+typedef int64_t os_time_t;
 
 /**
  * os_sleep - Sleep (sec, usec)

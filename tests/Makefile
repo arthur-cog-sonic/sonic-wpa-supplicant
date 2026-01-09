@@ -2,7 +2,8 @@ ALL=test-base64 test-md4 test-milenage \
 	test-rsa-sig-ver \
 	test-sha1 \
 	test-https test-https_server \
-	test-sha256 test-aes test-x509v3 test-list test-rc4
+	test-sha256 test-aes test-x509v3 test-list test-rc4 \
+	test-y2k38
 
 include ../src/build.rules
 
@@ -81,6 +82,9 @@ test-sha256: $(call BUILDOBJ,test-sha256.o) $(LIBS)
 test-x509v3: $(call BUILDOBJ,test-x509v3.o) $(LIBS)
 	$(LDO) $(LDFLAGS) -o $@ $< $(LLIBS)
 
+test-y2k38: $(call BUILDOBJ,test-y2k38.o) $(LIBS)
+	$(LDO) $(LDFLAGS) -o $@ $^ $(LLIBS)
+
 
 run-tests: $(ALL)
 	./test-aes
@@ -90,6 +94,7 @@ run-tests: $(ALL)
 	./test-rsa-sig-ver
 	./test-sha1
 	./test-sha256
+	./test-y2k38
 	@echo
 	@echo All tests completed successfully.
 
