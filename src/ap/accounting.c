@@ -143,9 +143,19 @@ static struct radius_msg * accounting_msg(struct hostapd_data *hapd,
 	}
 
 	os_get_time(&now);
-	if (now.sec > 1000000000 &&
+	/*
+	 * Y2K38 Note: RADIUS Event-Timestamp attribute (RFC 2869) is defined
+	 * as a 32-bit integer. This is a protocol limitation that cannot be
+	 * fixed without protocol changes. Timestamps after 2038-01-19 will
+	 * overflow. We add a warning when approaching this limit.
+	 */
+	if (now.sec > 2145916800) { /* 2038-01-01 00:00:00 UTC */
+		wpa_printf(MSG_WARNING,
+			   "Y2K38: System time approaching RADIUS Event-Timestamp overflow limit");
+	}
+	if (now.sec > 1000000000 && now.sec <= 2147483647 &&
 	    !radius_msg_add_attr_int32(msg, RADIUS_ATTR_EVENT_TIMESTAMP,
-				       now.sec)) {
+				       (uint32_t)now.sec)) {
 		wpa_printf(MSG_INFO, "Could not add Event-Timestamp");
 		goto fail;
 	}
